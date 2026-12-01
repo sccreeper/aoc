@@ -69,6 +69,40 @@ func part_one(data [][]int) (result int) {
 
 }
 
+func part_two(data [][]int) (result int) {
+
+	for _, bank := range data {
+
+		// Bucket numbers and indexes
+
+		buckets := make(map[int][]int)
+		for i := 1; i < 10; i++ {
+			buckets[i] = make([]int, 0)
+		}
+
+		for i := range bank {
+			buckets[bank[i]] = append(buckets[bank[i]], i)
+		}
+
+		// Find starting point
+
+		for _, v := range buckets {
+
+			if len(v) == 0 {
+				continue
+			}
+
+		}
+
+		fmt.Println(buckets)
+
+		fmt.Println("---")
+
+	}
+
+	return
+}
+
 func main() {
 	data, err := io.ReadAll(os.Stdin)
 	if err != nil {
@@ -78,4 +112,5 @@ func main() {
 	voltages := parse(data)
 
 	fmt.Println(part_one(voltages))
+	fmt.Println(part_two(voltages))
 }
