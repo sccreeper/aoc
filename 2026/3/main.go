@@ -17,6 +17,16 @@ func getXY(x int, y int, data []string) byte {
 
 }
 
+func absInt(a int) int {
+
+	if a < 0 {
+		return a * -1
+	} else {
+		return a
+	}
+
+}
+
 func partOne(data []byte) (result int) {
 
 	lines := strings.Split(string(data), "\n")
@@ -44,6 +54,36 @@ func partOne(data []byte) (result int) {
 }
 
 func partTwo(data []byte) (result int) {
+
+	lines := strings.Split(string(data), "\n")
+	result = 0
+
+	for y := 0; y < len(lines); y++ {
+		for x := 0; x < len(lines[0]); x++ {
+
+			if getXY(x, y, lines) == '#' {
+
+				for currentCol := 1; currentCol < len(lines[0]); currentCol++ {
+					for currentRow := 0; currentRow < len(lines); currentRow++ {
+
+						var topRightXOffset int = currentCol
+						var topRightYOffset int = currentRow
+						var bottomRightXOffset int = topRightXOffset - currentRow
+						var bottomRightYOffset int = topRightYOffset + currentCol
+						var bottomLeftXOffset int = bottomRightXOffset - currentCol
+						var bottomLeftYOffset = bottomRightYOffset - currentRow
+
+						if getXY(x+topRightXOffset, y+topRightYOffset, lines) == '#' && getXY(x+bottomRightXOffset, y+bottomRightYOffset, lines) == '#' && getXY(x+bottomLeftXOffset, y+bottomLeftYOffset, lines) == '#' {
+							result++
+						}
+
+					}
+				}
+			}
+
+		}
+	}
+
 	return
 }
 
