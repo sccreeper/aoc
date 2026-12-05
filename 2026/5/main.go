@@ -6,6 +6,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type operationType uint8
@@ -202,7 +203,11 @@ func main() {
 		panic(err)
 	}
 
+	t := time.Now()
 	fmt.Println(partOne(data))
+	fmt.Printf("Part 1: %fs %dms %dus\n", time.Since(t).Seconds(), time.Since(t).Milliseconds(), time.Since(t).Microseconds())
+	t = time.Now()
 	fmt.Println(partTwo(data))
+	fmt.Printf("Part 2: %fs %dms %dus\n", time.Since(t).Seconds(), time.Since(t).Milliseconds(), time.Since(t).Microseconds())
 
 }
