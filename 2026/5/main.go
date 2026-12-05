@@ -46,6 +46,8 @@ func applyOperation(display string, op operation) string {
 		display = strconv.Itoa(z)
 	case exchange:
 		display = strings.ReplaceAll(display, string(op.data[0]), string(op.data[1]))
+		x, _ := strconv.Atoi(display)
+		display = strconv.Itoa(x)
 	case octal:
 		x, _ := strconv.Atoi(display)
 		display = strconv.FormatInt(int64(x), 8)
@@ -60,7 +62,7 @@ func applyOperation(display string, op operation) string {
 	return display
 }
 
-func solve(buttons []operation, start string, maxPresses int) map[int]struct{} {
+func solvePartOne(buttons []operation, start string, maxPresses int) map[int]struct{} {
 
 	uniqueNumbers := make(map[int]struct{}, 0)
 
@@ -87,7 +89,7 @@ func solve(buttons []operation, start string, maxPresses int) map[int]struct{} {
 
 }
 
-func partOne(data []byte) (result int) {
+func parse(data []byte) []operation {
 
 	operationStrings := strings.Split(string(data), " ")
 	operations := make([]operation, 0, len(operationStrings))
@@ -132,7 +134,14 @@ func partOne(data []byte) (result int) {
 
 	}
 
-	uniqueNumbers := solve(operations, "0", 3)
+	return operations
+
+}
+
+func partOne(data []byte) (result int) {
+
+	operations := parse(data)
+	uniqueNumbers := solvePartOne(operations, "0", 3)
 
 	for numKey := range uniqueNumbers {
 		result += numKey
@@ -141,7 +150,48 @@ func partOne(data []byte) (result int) {
 	return
 }
 
+func solvePartTwo(buttons []operation, start string) map[int]struct{} {
+
+	uniqueNumbers := make(map[int]struct{}, 0)
+
+	var dfs func(value string)
+	dfs = func(value string) {
+
+		x, _ := strconv.Atoi(value)
+
+		if _, ok := uniqueNumbers[x]; ok {
+			return
+		}
+
+		uniqueNumbers[x] = struct{}{}
+
+		for _, v := range buttons {
+
+			newValue := applyOperation(value, v)
+
+			if len(newValue) > 4 {
+				continue
+			} else {
+				dfs(newValue)
+			}
+
+		}
+
+	}
+
+	dfs(start)
+	return uniqueNumbers
+
+}
+
 func partTwo(data []byte) (result int) {
+
+	operations := parse(data)
+	uniqueNumbers := solvePartTwo(operations, "0")
+
+	for numKey := range uniqueNumbers {
+		result += numKey
+	}
 
 	return
 }
