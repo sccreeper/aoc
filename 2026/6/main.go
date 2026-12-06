@@ -11,8 +11,7 @@ import (
 	"time"
 )
 
-func partOne(data []byte) (result int) {
-
+func parse(data []byte) (result [][]int) {
 	var grid map[int][]int = make(map[int][]int)
 
 	// Firstly, create the grid
@@ -143,14 +142,91 @@ func partOne(data []byte) (result int) {
 
 	}
 
+	result = rows
+	return
+}
+
+func partOne(data []byte) (result int) {
+
+	rows := parse(data)
+	gridSize := len(rows)
+
 	result = rows[gridSize/2][gridSize/2]
 
 	return
 }
 
-func partTwo(data []byte) (result int) {
+func partTwo(data []byte) (result string) {
 
-	return
+	const lightId int = 2026
+
+	rows := parse(data)
+
+	var findIndexes func(val int) []int = func(val int) []int {
+
+		for y := 0; y < len(rows); y++ {
+
+			for x := 0; x < len(rows); x++ {
+
+				if rows[y][x] == val {
+					return []int{x, y}
+				}
+
+			}
+
+		}
+
+		panic("help not found")
+
+	}
+
+	// Find the smallest of the 3 to get the "origin of the grid"
+
+	var mappedCoords [][]int = make([][]int, 0)
+	mappedCoords = append(mappedCoords,
+		append([]int{47, 30}, findIndexes(1)...),
+		append([]int{29, 59}, findIndexes(2)...),
+		append([]int{56, 35}, findIndexes(3)...),
+	)
+
+	target := findIndexes(lightId)
+
+	fmt.Println(mappedCoords)
+	fmt.Println(target)
+
+	// Claude did this bit :(
+
+	// Each matrix m = {a, b, c, d} maps a grid-space offset (dx, dy) to
+	// (a*dx + b*dy, c*dx + d*dy). These are the 8 rotations/reflections.
+	mats := [][4]int{
+		{1, 0, 0, 1}, {-1, 0, 0, 1}, {1, 0, 0, -1}, {-1, 0, 0, -1},
+		{0, 1, 1, 0}, {0, -1, 1, 0}, {0, 1, -1, 0}, {0, -1, -1, 0},
+	}
+
+	base := mappedCoords[0] // {mapX, mapY, gridX, gridY}
+
+	for _, m := range mats {
+		ok := true
+		for _, v := range mappedCoords[1:] {
+			dx, dy := v[2]-base[2], v[3]-base[3] // offset in grid space
+			if m[0]*dx+m[1]*dy != v[0]-base[0] || m[2]*dx+m[3]*dy != v[1]-base[1] {
+				ok = false
+				break
+			}
+		}
+		if !ok {
+			continue
+		}
+
+		// This matrix fits every reference point, so apply it to the target
+		dx, dy := target[0]-base[2], target[1]-base[3]
+		return fmt.Sprintf("%d,%d",
+			base[0]+m[0]*dx+m[1]*dy,
+			base[1]+m[2]*dx+m[3]*dy)
+	}
+
+	return ""
+
 }
 
 func main() {
